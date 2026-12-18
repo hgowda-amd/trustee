@@ -275,18 +275,35 @@ not covered by TBS nor report_data_signature, thus not integrity-protected.
 - `snp.policy_migrate_ma`: Whether migration agent can be connected to guest
 - `snp.policy_single_socket`: Whether guest can be activated only on one socket
 - `snp.policy_smt_allowed`: Whether guest can run on a system with SMT enabled
-- `snp.reported_tcb_bootloader`: Reported SVN of ASP bootloader
-- `snp.reported_tcb_microcode`: Reported microcode version
+- `snp.reported_tcb_bootloader`: Reported SVN of ASP bootloader (`null` on Venice)
+- `snp.reported_tcb_fmc`: Reported SVN of FMC. Turin and Venice processors report
+  it, but it is only claimed for Venice (`null` otherwise)
+- `snp.reported_tcb_microcode`: Reported microcode version (`null` on Venice)
 - `snp.reported_tcb_snp`: Reported SVN of SNP Firmware
 - `snp.reported_tcb_tee`: Reported SVN of ASP OS
+- `snp.current_etcb`, `snp.launch_etcb`, `snp.committed_etcb`: Object. Extended
+  TCB (ETCB) version, with the SVNs of `arg`, `dpe_driver`, `fhp_driver`,
+  `asp_os_driver`, `soc_driver`, `microcode`, `tmpm`, `pre_esid`, `boot_driver`,
+  `had_driver`, `art_rt`, `art_fmc`, `mp1` and `ip_key_manager` (`null` before Venice)
 
-The claims map only includes the reported TCB version.
+The claims map only includes the reported TCB version, and the extended TCB
+versions of Venice.
 An SEV-SNP Attestation Report contains four sets of TCB version information.
 Often all four values are the same, but sometimes the reported TCB might lag
 behind the true firmware version. This is done to minimize churn of policies
 and certificates while the provider updates to provisional firmware.
 The actual firmware must always be newer than or equal to the reported TCB.
 Generally, policies should be evaluated against the reported TCB.
+
+The claims are taken from the part of the report that is signed, so a field
+that a processor generation does not report is always `null`.
+
+The TCB version of Venice has neither a bootloader nor a microcode SVN, its
+firmware is identified by the FMC, SNP and TEE SVNs. The microcode SVN is part of
+the extended TCB (`snp.current_etcb.microcode`). The [default policy](../src/ear_token/ear_default_policy_cpu.rego)
+checks `snp.reported_tcb_fmc`, `snp.reported_tcb_snp` and `snp.reported_tcb_tee` of
+a Venice processor against the reference values `snp_fmc`, `snp_snp_svn` and
+`snp_tee_svn`.
 
 ## TPM
 
